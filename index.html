@@ -4,7 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0284C7" />
-<title>Կապան — Սյունիքի մարզկենտրոն, սրբավայրեր և վերանորոգված քաղաք</title>
+<meta name="description" content="Բացահայտիր Կապանի պատմական սրբավայրերը, Կավարտի հունական եկեղեցին և քաղաքի տեսարժան վայրերը։" />
+<title>Կապան — Սյունիքի մարզկենտրոն, պատմական սրբավայրեր և քաղաքային ժառանգություն</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -33,15 +34,8 @@
 </script>
 <style>
   * { -webkit-tap-highlight-color: transparent; }
-  html, body { background-color:#FCFBF8; color:#1E293B; overflow-x:hidden; overscroll-behavior-y:none; }
+  html, body { background-color:#FCFBF8; color:#1E293B; overflow-x:hidden; overscroll-behavior-y:auto; }
 
-  @media (hover:hover) and (pointer:fine) {
-    body, a, button, .renovated-card { cursor: none !important; }
-    .cursor-dot, .cursor-ring { position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference; }
-    .cursor-dot { width:8px;height:8px;border-radius:50%;background:#0EA5E9;transition:width .2s,height .2s; }
-    .cursor-ring { width:36px;height:36px;border:2px solid #0EA5E9;border-radius:50%;transition:width .3s,height .3s,border-color .3s,background .3s; }
-    .cursor-ring.hovered { width:60px;height:60px;background:rgba(14,165,233,0.15);border-color:#38BDF8; }
-  }
 
   #page-loader { position:fixed;inset:0;z-index:10000;background:radial-gradient(circle at 50% 40%, #0C4A6E 0%, #020617 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;transition:opacity .7s ease, visibility .7s ease; }
   #page-loader.hidden-loader { opacity:0; visibility:hidden; }
@@ -133,7 +127,6 @@
   #backToTop { bottom: max(18px, env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; transform: translateY(10px); }
   #backToTop.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
   #soundToggle { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 58px); }
-  #cinemaToggle { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 116px); }
 
   .premium-toast {
     position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 120;
@@ -145,8 +138,6 @@
   }
   .premium-toast.visible { opacity: 1; transform: translate(-50%,0); }
 
-  body.cinema-mode { filter: brightness(.96); }
-  body.cinema-mode header, body.cinema-mode footer { filter: saturate(.82); }
 
   .viewer-tool {
     border:1px solid rgba(56,189,248,.3); background:rgba(14,165,233,.12);
@@ -156,13 +147,17 @@
   .viewer-tool:hover { background:rgba(14,165,233,.28); transform:translateY(-1px); }
 
   .gallery-thumb { transition: all .25s ease; }
-  .gallery-thumb.active { ring: 3px solid #0ea5e9; transform: scale(1.05); }
+  .gallery-thumb.active { outline:3px solid #0ea5e9; outline-offset:1px; transform:scale(1.03); }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important;
       animation-iteration-count:1 !important; transition-duration:.01ms !important; }
   }
   @media (max-width:640px) { .premium-fab { width:42px; height:42px; border-radius:14px; right:12px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Keep the same appearance while reducing expensive hover repaint work. */
+    .renovated-card, .landmark-card { will-change: auto; }
+  }
 </style>
 </head>
 <body class="font-sans antialiased selection:bg-skybrand-200 selection:text-skybrand-900">
@@ -181,8 +176,6 @@
 
 <canvas id="confettiCanvas"></canvas>
 <div id="scroll-progress"></div>
-<div class="cursor-dot" id="cursorDot"></div>
-<div class="cursor-ring" id="cursorRing"></div>
 
 <header id="mainHeader" class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-sand-200 shadow-sm transition-all duration-300">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
@@ -207,6 +200,8 @@
       <a href="#kapan-map" class="nav-link px-3.5 py-2 rounded-full text-slate-700 hover:text-skybrand-700 transition">Քարտեզ</a>
       <a href="#renovated-kapan" class="nav-link px-3.5 py-2 rounded-full text-slate-700 hover:text-skybrand-700 transition">Վերանորոգված Կապանը</a>
       <a href="#sacred-landmarks" class="nav-link px-3.5 py-2 rounded-full text-slate-700 hover:text-skybrand-700 transition">Սրբավայրեր</a>
+        <a href="#kapan-history" class="text-sm font-semibold text-slate-700 hover:text-skybrand-600 transition">Պատմություն</a>
+        <a href="#kapan-nature" class="text-sm font-semibold text-slate-700 hover:text-skybrand-600 transition">Բնություն</a>
       <a href="#credits-footer" class="ripple-btn px-4 py-2 rounded-full bg-skybrand-600 text-white hover:bg-skybrand-700 shadow-sm transition">Ստեղծողներ</a>
     </nav>
     <div class="flex md:hidden items-center gap-1.5">
@@ -286,7 +281,7 @@
               <div class="text-xs sm:text-sm text-slate-600 font-medium">Վերանորոգված քաղաքային անկյուններ</div>
             </div>
             <div class="stagger-item bg-gradient-to-br from-sand-50 to-white border border-sand-200 rounded-2xl p-3.5 text-center lg:text-left hover:shadow-lg hover:-translate-y-1 transition-all duration-300" data-stagger>
-              <div class="text-skybrand-600 font-bold text-xl sm:text-2xl counter" data-target="4" data-suffix=" Գլխավոր">0</div>
+              <div class="text-skybrand-600 font-bold text-xl sm:text-2xl counter" data-target="5" data-suffix=" Գլխավոր">0</div>
               <div class="text-xs sm:text-sm text-slate-600 font-medium">Սրբավայրեր և պատմական բերդեր</div>
             </div>
             <div class="stagger-item col-span-2 sm:col-span-1 bg-gradient-to-br from-skybrand-50/70 to-white border border-skybrand-200 rounded-2xl p-3.5 text-center lg:text-left hover:shadow-lg hover:-translate-y-1 transition-all duration-300" data-stagger>
@@ -297,7 +292,7 @@
           <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
             <a href="#kapan-map" class="magnetic-btn ripple-btn px-6 py-3 rounded-2xl bg-skybrand-600 hover:bg-skybrand-700 text-white font-semibold text-sm sm:text-base shadow-md shadow-skybrand-500/20 transition">Դիտել Կապանի քարտեզը 🗺️</a>
             <a href="#renovated-kapan" class="magnetic-btn ripple-btn px-6 py-3 rounded-2xl bg-white hover:bg-skybrand-50 text-skybrand-700 border border-skybrand-200 font-semibold text-sm sm:text-base transition">Նորացված Կապանը ↓</a>
-            <a href="#sacred-landmarks" class="magnetic-btn ripple-btn px-6 py-3 rounded-2xl bg-sand-100 hover:bg-sand-200 text-slate-800 border border-sand-300 font-semibold text-sm sm:text-base transition">4 սրբավայրերը</a>
+            <a href="#sacred-landmarks" class="magnetic-btn ripple-btn px-6 py-3 rounded-2xl bg-sand-100 hover:bg-sand-200 text-slate-800 border border-sand-300 font-semibold text-sm sm:text-base transition">5 սրբավայրերը</a>
           </div>
         </div>
       </div>
@@ -352,18 +347,104 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center max-w-3xl mx-auto mb-12 reveal" data-reveal>
       <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-skybrand-200 text-skybrand-700 text-xs sm:text-sm font-semibold mb-3 shadow-sm">⛪ Պատմություն, Հավատք և Անառիկություն</span>
-      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mb-3">Կապանի 4 գլխավոր սրբավայրերն ու պատմական ամրոցները</h2>
-      <p class="text-slate-600 text-sm sm:text-base leading-relaxed">Ընտրի՛ր 4 պատմամշակութային գոհարներից մեկը։ Յուրաքանչյուր բաժնում կարող ես թերթել լուսանկարները և <span class="text-skybrand-600 font-semibold">դիտել 3D մոդելը</span> ինտերակտիվ պատուհանում։</p>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mb-3">Կապանի 5 գլխավոր սրբավայրերն ու պատմական ամրոցները</h2>
+      <p class="text-slate-600 text-sm sm:text-base leading-relaxed">Ընտրի՛ր 5 պատմամշակութային գոհարներից մեկը։ Յուրաքանչյուր բաժնում կարող ես թերթել լուսանկարները և <span class="text-skybrand-600 font-semibold">դիտել 3D մոդելը</span> ինտերակտիվ պատուհանում։</p>
     </div>
     <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-12 reveal" data-reveal>
-      <button type="button" data-filter="all" class="landmark-filter-btn active px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-skybrand-600 text-white shadow-sm transition">Բոլոր 4 հուշարձանները</button>
-      <button type="button" data-filter="vahanavank" class="landmark-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 transition">1. Վահանավանք</button>
-      <button type="button" data-filter="baghaberd" class="landmark-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 transition">2. Բաղաբերդ</button>
-      <button type="button" data-filter="halidzor" class="landmark-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 transition">3. Հալիձորի բերդ</button>
-      <button type="button" data-filter="mashtots" class="landmark-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 transition">4. Սբ. Մեսրոպ Մաշտոց</button>
+      <button type="button" data-filter="all" aria-pressed="true" class="landmark-filter-btn active px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-skybrand-600 text-white shadow-sm transition">Բոլոր 5 հուշարձանները</button>
+      <button type="button" data-filter="vahanavank" aria-pressed="false" class="landmark-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 transition">1. Վահանավանք</button>
+      <button type="button" data-filter="baghaberd" aria-pressed="false" class="landmark-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 transition">2. Բաղաբերդ</button>
+      <button type="button" data-filter="halidzor" aria-pressed="false" class="landmark-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 transition">3. Հալիձորի բերդ</button>
+      <button type="button" data-filter="mashtots" aria-pressed="false" class="landmark-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 transition">4. Սբ. Մեսրոպ Մաշտոց</button>
+      <button type="button" data-filter="kavart-greek" aria-pressed="false" class="landmark-filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-sand-300 hover:bg-sand-100 transition">5. Կավարտի հունական եկեղեցի</button>
     </div>
     <div id="landmarksContainer" class="space-y-12"></div>
   </div>
+</section>
+
+
+<section id="kapan-history" class="py-16 sm:py-20 bg-gradient-to-b from-white via-sand-50 to-white border-b border-sand-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto text-center mb-10" data-reveal>
+      <span class="inline-flex px-4 py-1.5 rounded-full bg-skybrand-100 text-skybrand-800 text-xs font-bold mb-3">📜 ՊԱՏՄԱԿԱՆ ԺԱՄԱՆԱԿԱԳՐՈՒԹՅՈՒՆ</span>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900">Կապանը՝ դարերի միջով</h2>
+      <p class="mt-3 text-slate-600">Քաղաքի պատմության կարևոր հանգրվանները՝ ըստ պատմական և գիտական աղբյուրների։</p>
+    </div>
+    <div class="relative max-w-4xl mx-auto">
+      <div class="absolute left-4 sm:left-1/2 top-2 bottom-2 w-px bg-skybrand-200"></div>
+      <div class="space-y-5">
+        <article class="relative pl-12 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-10" data-reveal>
+          <span class="absolute left-[9px] sm:left-1/2 sm:-translate-x-1/2 top-5 w-3 h-3 rounded-full bg-skybrand-600 ring-4 ring-skybrand-100"></span>
+          <div class="sm:text-right sm:pr-2 bg-white border border-sand-200 rounded-2xl p-5 shadow-sm"><strong class="text-skybrand-700 text-xl">V դար</strong><h3 class="font-bold text-slate-900 mt-1">Կապանի վաղ հիշատակությունը</h3><p class="text-sm text-slate-600 mt-2">Ստեփանոս Օրբելյանի պատմության մեջ հիշատակվում է Կապան անունով բնակավայր։ Հնագիտական հետազոտությունները շարունակվում են հին քաղաքի տարածքում։</p></div>
+          <div></div>
+        </article>
+        <article class="relative pl-12 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-10" data-reveal>
+          <span class="absolute left-[9px] sm:left-1/2 sm:-translate-x-1/2 top-5 w-3 h-3 rounded-full bg-skybrand-600 ring-4 ring-skybrand-100"></span>
+          <div></div><div class="sm:pl-2 bg-white border border-sand-200 rounded-2xl p-5 shadow-sm"><strong class="text-skybrand-700 text-xl">IX–X դարեր</strong><h3 class="font-bold text-slate-900 mt-1">Ամրապնդում և իշխանական կենտրոն</h3><p class="text-sm text-slate-600 mt-2">Կապանը ամրացվեց և դարձավ Սյունյաց իշխանական տան կարևոր կենտրոններից մեկը։</p></div>
+        </article>
+        <article class="relative pl-12 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-10" data-reveal>
+          <span class="absolute left-[9px] sm:left-1/2 sm:-translate-x-1/2 top-5 w-3 h-3 rounded-full bg-skybrand-600 ring-4 ring-skybrand-100"></span>
+          <div class="sm:text-right sm:pr-2 bg-white border border-sand-200 rounded-2xl p-5 shadow-sm"><strong class="text-skybrand-700 text-xl">987 թ.</strong><h3 class="font-bold text-slate-900 mt-1">Սյունիքի թագավորություն</h3><p class="text-sm text-slate-600 mt-2">Սյունիքի թագավորության ձևավորման շրջանում Կապանը դարձավ տարածաշրջանի քաղաքական և մշակութային կենտրոն։</p></div><div></div>
+        </article>
+        <article class="relative pl-12 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-10" data-reveal>
+          <span class="absolute left-[9px] sm:left-1/2 sm:-translate-x-1/2 top-5 w-3 h-3 rounded-full bg-skybrand-600 ring-4 ring-skybrand-100"></span>
+          <div></div><div class="sm:pl-2 bg-white border border-sand-200 rounded-2xl p-5 shadow-sm"><strong class="text-skybrand-700 text-xl">1103 թ.</strong><h3 class="font-bold text-slate-900 mt-1">Քաղաքի ավերումը</h3><p class="text-sm text-slate-600 mt-2">Սելջուկյան արշավանքի հետևանքով Կապանը ծանր ավերվեց, իսկ տարածաշրջանի քաղաքական կենտրոնը հետագայում տեղափոխվեց Բաղաբերդ։</p></div>
+        </article>
+        <article class="relative pl-12 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-10" data-reveal>
+          <span class="absolute left-[9px] sm:left-1/2 sm:-translate-x-1/2 top-5 w-3 h-3 rounded-full bg-skybrand-600 ring-4 ring-skybrand-100"></span>
+          <div class="sm:text-right sm:pr-2 bg-white border border-sand-200 rounded-2xl p-5 shadow-sm"><strong class="text-skybrand-700 text-xl">1720-ականներ</strong><h3 class="font-bold text-slate-900 mt-1">Դավիթ Բեկի ազատագրական պայքարը</h3><p class="text-sm text-slate-600 mt-2">Հալիձորի բերդը դարձավ Սյունիքի ազատագրական պայքարի կարևոր հենակետերից մեկը։</p></div><div></div>
+        </article>
+        <article class="relative pl-12 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-10" data-reveal>
+          <span class="absolute left-[9px] sm:left-1/2 sm:-translate-x-1/2 top-5 w-3 h-3 rounded-full bg-skybrand-600 ring-4 ring-skybrand-100"></span>
+          <div></div><div class="sm:pl-2 bg-white border border-sand-200 rounded-2xl p-5 shadow-sm"><strong class="text-skybrand-700 text-xl">1991–1997 թթ.</strong><h3 class="font-bold text-slate-900 mt-1">Ժամանակակից Կապան</h3><p class="text-sm text-slate-600 mt-2">Անկախությունից հետո Կապանը դարձավ Սյունիքի մարզկենտրոն, իսկ 1997 թվականին վերականգնվեց քաղաքի պատմական անվանումը։</p></div>
+        </article>
+        <article class="relative pl-12 sm:pl-0 sm:grid sm:grid-cols-2 sm:gap-10" data-reveal>
+          <span class="absolute left-[9px] sm:left-1/2 sm:-translate-x-1/2 top-5 w-3 h-3 rounded-full bg-skybrand-600 ring-4 ring-skybrand-100"></span>
+          <div class="sm:text-right sm:pr-2 bg-white border border-sand-200 rounded-2xl p-5 shadow-sm"><strong class="text-skybrand-700 text-xl">2024 թ.-ից</strong><h3 class="font-bold text-slate-900 mt-1">Հնագիտական նոր բացահայտումներ</h3><p class="text-sm text-slate-600 mt-2">Հին Կապանի տարածքում մեկնարկել են պեղումներ՝ քաղաքի միջնադարյան միջնաբերդի և պալատական համալիրի ուսումնասիրման նպատակով։</p></div><div></div>
+        </article>
+      </div>
+    </div>
+    <div class="text-xs text-slate-500 text-center mt-7">Տեղեկատվության աղբյուրներ՝
+      <a class="text-skybrand-700 underline" href="https://www.iae.am/en/event/156" target="_blank" rel="noopener noreferrer">ՀՀ ԳԱԱ Հնագիտության և ազգագրության ինստիտուտ</a> ·
+      <a class="text-skybrand-700 underline" href="https://www.visitkapan.am/en/about-kapan.html" target="_blank" rel="noopener noreferrer">Visit Kapan</a> ·
+      <a class="text-skybrand-700 underline" href="https://visitsyunik.am/en/kapan-2/" target="_blank" rel="noopener noreferrer">Visit Syunik</a> ·
+      <a class="text-skybrand-700 underline" href="https://armenia.travel/places-to-go/syunik/" target="_blank" rel="noopener noreferrer">Armenia Travel</a>.
+    </div>
+  </div>
+</section>
+
+<section id="kapan-nature" class="py-16 sm:py-20 bg-skybrand-50/50 border-b border-sand-200">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="grid lg:grid-cols-2 gap-8 items-center">
+   <div data-reveal>
+    <span class="inline-flex px-4 py-1.5 rounded-full bg-white border border-skybrand-200 text-skybrand-800 text-xs font-bold mb-3">🌿 ԲՆԱԿԱՆ ԺԱՌԱՆԳՈՒԹՅՈՒՆ</span>
+    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900">Կապան՝ լեռների և անտառների գրկում</h2>
+    <p class="mt-4 text-slate-600 leading-relaxed">Կապանը գտնվում է Ողջի գետի հովտում՝ Խուստուփ լեռան հյուսիսային ստորոտին։ Շրջակա լեռնային ռելիեֆը, անտառները և գետային հովիտը ձևավորում են քաղաքի յուրահատուկ բնական միջավայրը։</p>
+    <div class="grid grid-cols-2 gap-3 mt-6">
+     <div class="bg-white rounded-2xl border border-sand-200 p-4"><strong class="block text-skybrand-700 text-2xl">3,206 մ</strong><span class="text-xs text-slate-600">Խուստուփի բարձրությունը</span></div>
+     <div class="bg-white rounded-2xl border border-sand-200 p-4"><strong class="block text-skybrand-700 text-2xl">910 մ</strong><span class="text-xs text-slate-600">Կապանի միջին բարձրությունը</span></div>
+    </div>
+   </div>
+   <div class="grid grid-cols-2 gap-3" data-reveal>
+    <img class="rounded-2xl w-full h-56 object-cover shadow-md" loading="lazy" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Khustup_from_Kapan.JPG/1280px-Khustup_from_Kapan.JPG" alt="Խուստուփ լեռը Կապանից">
+    <img class="rounded-2xl w-full h-56 object-cover shadow-md mt-8" loading="lazy" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=75" alt="Լեռնային բնապատկեր">
+    <div class="col-span-2 bg-white rounded-2xl border border-sand-200 p-4"><strong class="text-slate-900">Ողջի գետ</strong><p class="text-sm text-slate-600 mt-1">Գետը քաղաքի բնական և աշխարհագրական միջավայրի առանցքային մասն է։ Նրա հովիտը կարևոր դեր ունի Կապանի տեղադրության և պատմական զարգացման մեջ։</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+
+<section id="kapan-facts" class="py-16 sm:py-20 bg-gradient-to-b from-sand-50 to-white border-b border-sand-200">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="text-center mb-9" data-reveal><span class="inline-flex px-4 py-1.5 rounded-full bg-skybrand-100 text-skybrand-800 text-xs font-bold mb-3">💡 ԳԻՏԵ՞Ս ԱՐԴՅՈՔ</span><h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900">Հետաքրքիր փաստեր Կապանի մասին</h2></div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+   <article class="bg-white rounded-2xl border border-sand-200 p-5 shadow-sm" data-reveal><div class="text-3xl">🏔️</div><h3 class="font-bold text-slate-900 mt-3">Լեռնային դիրք</h3><p class="text-sm text-slate-600 mt-2">Կապանը գտնվում է մոտ 910 մ բարձրության վրա՝ Խուստուփի ստորոտին։</p></article>
+   <article class="bg-white rounded-2xl border border-sand-200 p-5 shadow-sm" data-reveal><div class="text-3xl">👑</div><h3 class="font-bold text-slate-900 mt-3">Թագավորական կենտրոն</h3><p class="text-sm text-slate-600 mt-2">Միջնադարում քաղաքը եղել է Սյունիքի թագավորության մայրաքաղաքը։</p></article>
+   <article class="bg-white rounded-2xl border border-sand-200 p-5 shadow-sm" data-reveal><div class="text-3xl">🌲</div><h3 class="font-bold text-slate-900 mt-3">Անտառային բնություն</h3><p class="text-sm text-slate-600 mt-2">Կապանի շրջանը հայտնի է հարուստ անտառներով և բազմազան բուսականությամբ։</p></article>
+   <article class="bg-white rounded-2xl border border-sand-200 p-5 shadow-sm" data-reveal><div class="text-3xl">🏺</div><h3 class="font-bold text-slate-900 mt-3">Հին քաղաքի պեղումներ</h3><p class="text-sm text-slate-600 mt-2">Հնագիտական աշխատանքները նոր տեղեկություններ են բացահայտում հին Կապանի մասին։</p></article>
+  </div>
+ </div>
 </section>
 
 <footer id="credits-footer" class="bg-gradient-to-r from-skybrand-900 via-skybrand-800 to-slate-900 text-white border-t-4 border-sand-300">
@@ -388,11 +469,7 @@
         <div class="space-y-2 text-sm">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-sand-300 font-semibold">Ստեղծողներ՝</span>
-            <span class="font-medium text-white">Արմեն Անդրեասյան, [Անուն Ազգանուն 2]</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-sand-300 font-semibold">Gmail՝</span>
-            <span class="font-medium text-skybrand-200">[example1@gmail.com], [example2@gmail.com]</span>
+            <span class="font-medium text-white leading-7">Ազիզյան Ալեքս, Արմեն Անդրեասյան, Արեգ Բաղդասարյան, Գարիկ Գևորգյան, Հարութ Գրիգորյան, Արկադի Զադայան, Դավիթ Ղազարյան, Արտյոմ Նիկողոսյան, Սարգսյան Տիգրան</span>
           </div>
         </div>
       </div>
@@ -442,9 +519,6 @@
 <button id="soundToggle" type="button" aria-label="Ձայն" class="premium-fab ripple-btn" title="Միացնել ձայնը">
   <svg id="soundOffIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
   <svg id="soundOnIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-</button>
-<button id="cinemaToggle" type="button" aria-label="Կինո ռեժիմ" class="premium-fab ripple-btn" title="Կինո ռեժիմ">
-  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>
 </button>
 
 <div id="premiumToast" class="premium-toast" role="status" aria-live="polite"></div>
@@ -561,13 +635,13 @@ const PERF = (() => {
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   const cores = navigator.hardwareConcurrency || 4;
   const mem = navigator.deviceMemory || 4;
-  const lowEnd = isMobile && (cores < 4 || mem < 4);
+  const lowEnd = cores <= 4 || mem <= 4;
   return {
     isMobile, isTouch, lowEnd, cores, mem,
-    pixelRatio: isMobile ? Math.min(window.devicePixelRatio || 1, 1.6) : Math.min(window.devicePixelRatio || 1, 2),
+    pixelRatio: lowEnd ? Math.min(window.devicePixelRatio || 1, 1.35) : (isMobile ? Math.min(window.devicePixelRatio || 1, 1.6) : Math.min(window.devicePixelRatio || 1, 1.8)),
     shadows: !lowEnd,
     shadowRes: lowEnd ? 512 : 1024,
-    particleCount: isMobile ? 80 : 200,
+    particleCount: lowEnd ? 110 : (isMobile ? 80 : 170),
     antialias: !lowEnd,
     orbitDamping: 0.08,
     texSize: isMobile ? 256 : 512
@@ -595,41 +669,21 @@ const loaderInterval = setInterval(() => {
   loadProgress = Math.min(loadProgress + Math.random() * 16, 92);
   loaderFill.style.width = loadProgress + '%';
 }, 150);
-window.addEventListener('load', () => {
+let loaderReleased = false;
+function releasePageLoader() {
+  if (loaderReleased) return;
+  loaderReleased = true;
   clearInterval(loaderInterval);
   loaderFill.style.width = '100%';
   setTimeout(() => {
-    document.getElementById('page-loader').classList.add('hidden-loader');
-    document.body.style.overflow = '';
-    if(SOUND.enabled) SOUND.bell();
-  }, 550);
-});
-document.body.style.overflow = 'hidden';
-
-/* ============================================================
-   CUSTOM CURSOR
-   ============================================================ */
-if (!PERF.isTouch && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
-  const dot = document.getElementById('cursorDot');
-  const ring = document.getElementById('cursorRing');
-  let mx = 0, my = 0, rx = 0, ry = 0;
-  window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-  (function loop() {
-    dot.style.left = mx + 'px'; dot.style.top = my + 'px';
-    rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
-    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-    requestAnimationFrame(loop);
-  })();
-  const bindHover = () => {
-    document.querySelectorAll('a, button, .renovated-card, input, textarea, .landmark-card').forEach(el => {
-      if (el._curBound) return; el._curBound = true;
-      el.addEventListener('mouseenter', () => { ring.classList.add('hovered'); SOUND.hover(); });
-      el.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
-    });
-  };
-  bindHover();
-  new MutationObserver(bindHover).observe(document.body, { childList: true, subtree: true });
+    document.getElementById('page-loader')?.classList.add('hidden-loader');
+    if (SOUND.enabled) SOUND.bell();
+  }, 350);
 }
+window.addEventListener('load', releasePageLoader, { once:true });
+// Do not let a slow font/CDN request keep the page covered or unresponsive.
+setTimeout(releasePageLoader, 2200);
+/* Initial page loading no longer locks wheel/trackpad scrolling. */
 
 /* ============================================================
    SCROLL PROGRESS
@@ -716,7 +770,7 @@ const confettiCtx = confettiCanvas.getContext('2d');
 let confettiParticles = [];
 let confettiRunning = false;
 function resizeConfetti(){
-  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  const dpr = Math.min(window.devicePixelRatio||1, PERF.lowEnd ? 1.25 : 1.7);
   confettiCanvas.width = innerWidth*dpr;
   confettiCanvas.height = innerHeight*dpr;
   confettiCanvas.style.width = innerWidth+'px';
@@ -726,6 +780,7 @@ function resizeConfetti(){
 resizeConfetti();
 window.addEventListener('resize', resizeConfetti);
 function burstConfetti(n=90){
+  if (PERF.lowEnd) n = Math.min(n, 65);
   const cx = innerWidth/2, cy = innerHeight/3;
   const colors = ['#0284C7','#38BDF8','#CBB58E','#FBB936','#F41D1D','#0EA5E9'];
   for(let i=0;i<n;i++){
@@ -785,7 +840,7 @@ const renovatedPlaces = [
   { id:2, badge:"02 • Հանգստի գոտի", title:"Կապանի կենտրոնական զբոսայգին", summary:"Արդիականացված շատրվաններ, մանկական խաղահրապարակներ, ճեմուղիներ և երեկոյան LED լուսավորություն։", details:"Համայնքապետարանի ծրագրերով հիմնովին վերակառուցվել է քաղաքային կենտրոնական զբոսայգին։ Կառուցվել են գունավոր երաժշտական շատրվաններ, թարմացվել են հետիոտնային ճեմուղիները։", improvements:["Արդի շատրվաններ","Հետիոտնային ճեմուղիներ","LED լուսավորություն"], image:"https://commons.wikimedia.org/wiki/Special:FilePath/Kapan,voghji-center.jpg?width=900", variant:"park" },
   { id:3, badge:"03 • Կենտրոնական հրապարակ", title:"Գարեգին Նժդեհի հրապարակ և հուշահամալիր", summary:"Տարածքի բարեկարգում, քարե աստիճանների վերականգնում և հանդիսությունների նոր հարթակ։", details:"Սյունյաց սպարապետ Գարեգին Նժդեհի անունը կրող հրապարակն ու հուշահամալիրը ենթարկվել են համալիր բարեկարգման։", improvements:["Հուշահամալիրի նորոգում","Բազալտե սալիկներ","Դեկորատիվ լուսավորում"], image:"https://commons.wikimedia.org/wiki/Special:FilePath/%D4%B3%D4%B1%D5%90%D4%B5%D4%B3%D4%BB%D5%86_%D5%86%D4%BA%D4%B4%D4%B5%D5%80,_%D4%BF%D5%A1%D5%BA%D5%A1%D5%B6.JPG?width=900", variant:"city" },
   { id:4, badge:"04 • Քաղաքային զարկերակ", title:"Շահումյան և Մելիք-Ստեփանյան փողոցներ", summary:"Հիմնանորոգված ասֆալտբետոնե ծածկ, ստորգետնյա հաղորդուղիներ և բարեկարգ մայթեր։", details:"Կապանի կենտրոնական փողոցներում իրականացվել են լայնածավալ ճանապարհաշինական աշխատանքներ։", improvements:["Նոր ասֆալտապատում","Մայթերի կառուցում","Ստորգետնյա ցանցեր"], image:"https://commons.wikimedia.org/wiki/Special:FilePath/Kapan,hill-SW.jpg?width=900", variant:"city" },
-  { id:5, badge:"05 • Առափնյա հատված", title:"Ողջի գետի առափնյա հատված և կամուրջներ", summary:"Հենապատերի ամրացում, գեղարվեստական բազրիքներ և կամուրջների գիշերային լուսավորություն։", details:"Քաղաքի միջով հոսող Ողջի գետի ափամերձ հատվածները մաքրվել և ամրացվել են քարե հենապատերով։", improvements:["Ափամերձ հենապատեր","Կամուրջների լուսավորում","Նոր ճաղավանդակներ"], image:"https://commons.wikimedia.org/wiki/Special:FilePath/Khustup_from_Kapan.JPG?width=900", variant:"park" },
+  { id:5, badge:"05 • Առափնյա հատված", title:"Ողջի գետի առափնյա հատված և կամուրջներ", summary:"Հենապատերի ամրացում, գեղարվեստական բազրիքներ և կամուրջների գիշերային լուսավորություն։", details:"Քաղաքի միջով հոսող Ողջի գետի ափամերձ հատվածները մաքրվել և ամրացվել են քարե հենապատերով։", improvements:["Ափամերձ հենապատեր","Կամուրջների լուսավորում","Նոր ճաղավանդակներ"], image:"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Khustup_from_Kapan.JPG/1280px-Khustup_from_Kapan.JPG", variant:"park" },
   { id:6, badge:"06 • Հիշողության պուրակ", title:"Բաղաբուրջի հուշահամալիրի տարածք", summary:"Ալեաների բարեկարգում, ոռոգման նոր համակարգ և համայնապատկերային դիտակետ։", details:"Կապանի բարձունքում գտնվող Բաղաբուրջի հուշահամալիրի տարածքում կատարվել են ծառատնկման և սալիկապատման աշխատանքներ։", improvements:["Ալեաների նորոգում","Ոռոգման համակարգ","Դիտահարթակ"], image:"https://commons.wikimedia.org/wiki/Special:FilePath/Khustup_from_Kapan_banner.JPG?width=900", variant:"park" },
   { id:7, badge:"07 • Մշակութային կյանք", title:"Կապանի մշակույթի կենտրոնի հարակից տարածք", summary:"Արտաքին տեսքի թարմացում, բացօթյա միջոցառումների հարթակ և գեղարվեստական լույսեր։", details:"Քաղաքի մշակութային կյանքի օջախի հարակից հրապարակը վերափոխվել է ժամանակակից հանրային տարածքի։", improvements:["Հանրային հարթակ","Ճակատային թարմացում","Երեկոյան լուսավորություն"], image:"https://commons.wikimedia.org/wiki/Special:FilePath/Kapan_collage.jpg?width=900", variant:"city" },
   { id:8, badge:"08 • Բակային բարեկարգում", title:"Նորակառույց մանկական խաղահրապարակներ և բակեր", summary:"Ռետինե անվտանգ ծածկով խաղահրապարակներ, մարզասարքեր և բակային լուսավորություն։", details:"Բազմաբնակարան շենքերի բակերում կառուցվել են տասնյակ ժամանակակից մանկական խաղահրապարակներ։", improvements:["Անվտանգ խաղահրապարակ","Բացօթյա մարզասարքեր","Բակային զրուցարաններ"], image:"https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9A%D0%B0%D0%BF%D0%B0%D0%BD_-_panoramio_(1).jpg?width=900", variant:"park" },
@@ -815,7 +870,27 @@ const sacredLandmarks = [
   { id:"mashtots", number:"04", category:"Քաղաքային գլխավոր սրբավայր • 1996-2001 թթ.", title:"Սուրբ Մեսրոպ Մաշտոց եկեղեցի (Կապան)", location:"ք. Կապան, Մելիք-Ստեփանյան փողոց", shortDesc:"Անկախության շրջանում Սյունիքում կառուցված առաջին եկեղեցին և Կապանի հոգևոր կյանքի սիրտը։", fullHistory:"Եկեղեցու հիմնարկեքը կատարվել է 1996 թվականի նոյեմբերի 25-ին՝ Գարեգին Ա Կաթողիկոսի օրհնությամբ։ Շինարարությունն իրականացվել է համաժողովրդական հանգանակությամբ՝ ճարտարապետ Արտյոմ Գրիգորյանի նախագծով։ Օծվել է 2001 թվականի դեկտեմբերի 1-ին։", architectureNotes:"Եկեղեցին արտաքուստ ուղղանկյուն, ներքուստ խաչաձև գմբեթավոր կառույց է՝ երեսպատված բաց մանուշակագույն և կաթնագույն մարմարե սալերով։ Ավագ խորանը զարդարված է Տիգրան Հակոբյանի որմնանկարներով։", highlights:["Օծում՝ 2001 թ.","Ճարտ. Արտյոմ Գրիգորյան","Մարմարե երեսպատում"], variant:"church",
     photos:[
       { url:"https://commons.wikimedia.org/wiki/Special:FilePath/Mesrop_Mashtots_Kapan_St._Mesrop_church,_Armenia.jpg?width=1000", caption:"Կապանի Սուրբ Մեսրոպ Մաշտոց եկեղեցին" },
-      { url:"https://commons.wikimedia.org/wiki/Special:FilePath/Khustup_from_Kapan.JPG?width=1000", caption:"Տեսարան դեպի Խուստուփ լեռը" }
+      { url:"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Khustup_from_Kapan.JPG/1280px-Khustup_from_Kapan.JPG", caption:"Տեսարան դեպի Խուստուփ լեռը" }
+    ]
+  },
+  {
+    id:"kavart-greek", number:"05", category:"Հունական ուղղափառ եկեղեցի • 1865 թ.",
+    title:"Կավարտի հունական եկեղեցի (Սուրբ Խարալամպի)",
+    location:"Կավարտի պատմական բնակավայր, Կապանից մոտ 4 կմ հյուսիս",
+    shortDesc:"19-րդ դարի հունական համայնքի հոգևոր կենտրոնը, որը հիշեցնում է Կապանի և Կավարտի բազմամշակութային պատմությունը։",
+    fullHistory:"Կավարտի հունական եկեղեցին, որը հայտնի է նաև որպես Խարալամպի եկեղեցի և տեղական անվանմամբ՝ Սուրբ Կատարինեի եկեղեցի, կառուցվել է 1865 թվականին հույն Կոնդուրով եղբայրների կողմից։ Այն կապված էր Կավարտի հույն համայնքի և մոտակայքում գործող պղնձաձուլարանի պատմության հետ։ Եկեղեցին ծառայել է որպես համայնքի հոգևոր կենտրոն մինչև խորհրդային իշխանության հաստատումը և հունական համայնքի աստիճանական հեռացումը։",
+    architectureNotes:"Եկեղեցին գմբեթավոր կառույց է՝ մուգ դարչնագույն տուֆի և բազալտի համադրությամբ։ Ճակատային հատվածի արևմտյան կողմում կից է զանգակատունը։ Քիվերի, պատուհանների շրջանակների և դեկորատիվ գոտիների բաց դեղնավուն քարե մանրամասները հակադրվում են մուգ պատերին։ Հուշարձանը ներկայումս չի գործում և գտնվում է վթարային վիճակում։ 3D պատկերը այս կայքի ուսումնական, սխեմատիկ վերակառուցումն է, ոչ թե ճշգրիտ չափագրական կրկնօրինակը։",
+    highlights:["Կառուցվել է՝ 1865 թ.","Կոնդուրով եղբայրներ","Հունական համայնքի ժառանգություն"],
+    variant:"church",
+    sources:[
+      {label:"Հայկական մշակութային ժառանգության ինստիտուտ",url:"https://armenianculturalheritageinstitute.org/arm/sites/kharalampi-church"},
+      {label:"Armenian Geographic — Կավարտի հունական եկեղեցի",url:"https://www.armgeo.am/kavart-greek-church/"},
+      {label:"Wikimedia Commons — եկեղեցու լուսանկարներ",url:"https://commons.wikimedia.org/wiki/Category:Greek_Church,_Kapan"}
+    ],
+    photos:[
+      {url:"https://commons.wikimedia.org/wiki/Special:FilePath/Kapan%2C%20Kavart%2C%20Greek%20church%2C%201865%20%D0%9A%D0%B0%D0%BF%D0%B0%D0%BD%2C%20%D0%9A%D0%B0%D0%B2%D0%B0%D1%80%D1%82%2C%20%D0%A5%D1%80%D0%B0%D0%BC%20%D0%B2%D0%BE%20%D0%B8%D0%BC%D1%8F%20%D0%A1%D0%B2.%20%D1%81%D0%B2%D1%8F%D1%89%D0%B5%D0%BD%D0%BD%D0%BE%D0%BC%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%BA%D0%B0%20%D0%A5%D0%B0%D1%80%D0%B0%D0%BB%D0%B0%D0%BC%D0%BF%D0%B8%D1%8F%2C%201865%20-%20panoramio.jpg?width=1200",caption:"Կավարտի հունական եկեղեցու պատմական լուսանկարը"},
+      {url:"https://commons.wikimedia.org/wiki/Special:FilePath/Kapan%2C%20hunakan%20ekeghetsi%20%281%29.jpg?width=1200",caption:"Եկեղեցու արտաքին տեսքը"},
+      {url:"https://commons.wikimedia.org/wiki/Special:FilePath/%D4%BF%D5%A1%D5%BE%D5%A1%D6%80%D5%BF%D5%AB%20%D5%B0%D5%B8%D6%82%D5%B6%D5%A1%D5%AF%D5%A1%D5%B6%20%D5%A5%D5%AF%D5%A5%D5%B2%D5%A5%D6%81%D5%AB.jpg?width=1200",caption:"Կավարտի հունական եկեղեցի"}
     ]
   }
 ];
@@ -1498,11 +1573,107 @@ function buildMashtots() {
   return g;
 }
 
+function buildKavartGreekChurch() {
+  const g = new THREE.Group();
+  const darkStone = makeStoneMat(0x51443A, { rows:7, cols:5, repeat:2, variance:18 });
+  const warmStone = makeStoneMat(0x746052, { rows:6, cols:4, repeat:1.5, variance:16 });
+  const paleTrim = new THREE.MeshStandardMaterial({ color:0xD8C79D, roughness:0.88 });
+  const roofMat = new THREE.MeshStandardMaterial({ color:0x46372E, roughness:0.9 });
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(7,48), makeGrassMat());
+  ground.rotation.x = -Math.PI/2; ground.position.y = -0.02; ground.receiveShadow = true; g.add(ground);
+
+  const base = new THREE.Mesh(new THREE.BoxGeometry(5.2,0.35,7.2), warmStone);
+  base.position.y = 0.18; base.castShadow = true; base.receiveShadow = true; g.add(base);
+
+  const nave = new THREE.Mesh(new THREE.BoxGeometry(4.5,3.15,6.3), darkStone);
+  nave.position.y = 1.88; nave.castShadow = true; nave.receiveShadow = true; g.add(nave);
+
+  // Three shallow apses on the eastern end, represented schematically.
+  for (let i=-1;i<=1;i++) {
+    const apse = new THREE.Mesh(new THREE.CylinderGeometry(0.78,0.78,2.2,12,1,false,0,Math.PI), warmStone);
+    apse.rotation.z = Math.PI/2; apse.rotation.y = Math.PI/2;
+    apse.position.set(i*1.35,1.55,-3.05); apse.castShadow = true; g.add(apse);
+  }
+
+  // Roof drum and dome.
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.92,1.02,0.8,12), warmStone);
+  drum.position.set(0,3.78,0); drum.castShadow = true; g.add(drum);
+  const dome = new THREE.Mesh(makeDomeGeo(1.02,1.15,20), roofMat);
+  dome.position.set(0,4.15,0); dome.castShadow = true; g.add(dome);
+  const finial = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.55,8), paleTrim);
+  finial.position.set(0,5.55,0); g.add(finial);
+
+  // West-side bell tower.
+  const tower = new THREE.Group();
+  tower.position.set(0,0,3.75);
+  const towerBody = new THREE.Mesh(new THREE.BoxGeometry(1.55,3.5,1.55), warmStone);
+  towerBody.position.y = 1.9; towerBody.castShadow = true; tower.add(towerBody);
+  const openingMat = new THREE.MeshStandardMaterial({color:0x171717,roughness:1});
+  for (const x of [-0.42,0.42]) {
+    const opening = new THREE.Mesh(new THREE.BoxGeometry(0.38,0.95,0.05), openingMat);
+    opening.position.set(x,2.55,0.79); tower.add(opening);
+  }
+  const towerRoof = new THREE.Mesh(new THREE.ConeGeometry(1.15,1.15,4), roofMat);
+  towerRoof.position.y = 4.2; towerRoof.rotation.y = Math.PI/4; tower.add(towerRoof);
+  g.add(tower);
+
+
+  // Additional architectural articulation: corner pilasters and stone courses.
+  const courseMat = new THREE.MeshStandardMaterial({ color:0x897565, roughness:0.95 });
+  for (const x of [-2.28,2.28]) {
+    const pilaster = new THREE.Mesh(new THREE.BoxGeometry(0.18,3.05,0.2), paleTrim);
+    pilaster.position.set(x,1.85,0.12); g.add(pilaster);
+    for (const y of [0.55,1.05,1.55,2.05,2.55,3.05]) {
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(4.54,0.035,0.035), courseMat);
+      seam.position.set(0,y,3.17); g.add(seam);
+    }
+  }
+  // Recessed arched-looking window surrounds on both long sides.
+  for (const side of [-1,1]) {
+    for (const z of [-1.9,0,1.9]) {
+      const surround = new THREE.Mesh(new THREE.BoxGeometry(0.16,1.42,0.98), paleTrim);
+      surround.position.set(side*2.31,2.05,z); g.add(surround);
+      const recess = new THREE.Mesh(new THREE.BoxGeometry(0.08,1.18,0.72), openingMat);
+      recess.position.set(side*2.405,2.05,z); g.add(recess);
+      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.07,1.1,0.055), paleTrim);
+      mullion.position.set(side*2.46,2.05,z); g.add(mullion);
+    }
+  }
+  // Bell visible inside the west tower opening.
+  const bellMat = new THREE.MeshStandardMaterial({color:0x9B7139, metalness:0.72, roughness:0.32});
+  const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.28,0.38,12), bellMat);
+  bell.position.set(0,2.45,0.83); tower.add(bell);
+  const bellClapper = new THREE.Mesh(new THREE.SphereGeometry(0.07,8,6), bellMat);
+  bellClapper.position.set(0,2.19,0.83); tower.add(bellClapper);
+
+  // Pale limestone horizontal bands and window frames.
+  for (const y of [0.55,3.2]) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(4.62,0.12,6.42), paleTrim);
+    band.position.y = y; g.add(band);
+  }
+  for (const z of [-1.75,0,1.75]) {
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.72,1.18,0.08), openingMat);
+    win.position.set(2.27,1.95,z); g.add(win);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.9,1.36,0.12), paleTrim);
+    frame.position.set(2.31,1.95,z); g.add(frame);
+    const inner = new THREE.Mesh(new THREE.BoxGeometry(0.68,1.12,0.08), openingMat);
+    inner.position.set(2.39,1.95,z); g.add(inner);
+  }
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.05,1.85,0.12), roofMat);
+  door.position.set(0,1.25,3.19); g.add(door);
+  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.3,2.08,0.14), paleTrim);
+  doorFrame.position.set(0,1.3,3.22); g.add(doorFrame);
+  const doorInset = new THREE.Mesh(new THREE.BoxGeometry(0.98,1.72,0.1), roofMat);
+  doorInset.position.set(0,1.25,3.31); g.add(doorInset);
+  return g;
+}
+
 const landmark3DMap = {
   vahanavank: { build: buildVahanavank, title: 'Վահանավանքի վանական համալիր', sub: '3D ճարտարապետական մոդել • X-XI դարեր' },
   baghaberd: { build: buildBaghaberd, title: 'Բաղաբերդ ամրոց', sub: '3D ճարտարապետական մոդել • IV-XII դարեր' },
   halidzor: { build: buildHalidzor, title: 'Հալիձորի բերդ', sub: '3D ճարտարապետական մոդել • XVII դար' },
-  mashtots: { build: buildMashtots, title: 'Սբ. Մեսրոպ Մաշտոց եկեղեցի', sub: '3D ճարտարապետական մոդել • 1996-2001 թթ.' }
+  mashtots: { build: buildMashtots, title: 'Սբ. Մեսրոպ Մաշտոց եկեղեցի', sub: '3D ճարտարապետական մոդել • 1996-2001 թթ.' },
+  "kavart-greek": { build: buildKavartGreekChurch, title: 'Կավարտի հունական եկեղեցի', sub: 'Սխեմատիկ 3D վերակառուցում • 1865 թ.' }
 };
 
 /* ============================================================
@@ -1573,7 +1744,7 @@ function initHero3D() {
   }
 
   // Particles
-  const pCount = PERF.particleCount;
+  const pCount = Math.min(PERF.particleCount, PERF.isTouch ? 28 : 48);
   const pGeo = new THREE.BufferGeometry();
   const pos = new Float32Array(pCount * 3);
   for (let i = 0; i < pCount; i++) {
@@ -1602,9 +1773,13 @@ function initHero3D() {
   }, { threshold: 0 });
   heroObserver.observe(parent);
 
-  function animate() {
+  let lastHeroFrame = 0;
+  function animate(now = 0) {
     requestAnimationFrame(animate);
     if (!heroVisible || !heroRenderer) return;
+    // A gentle 30fps cap on modest hardware cuts GPU load without changing the scene.
+    if (PERF.lowEnd && now - lastHeroFrame < 33) return;
+    lastHeroFrame = now;
     const t = heroClock.getElapsedTime();
     heroCrossGroup.rotation.y = t * 0.35;
     heroCrossGroup.position.y = 1.2 + Math.sin(t * 0.8) * 0.08;
@@ -1635,6 +1810,7 @@ let viewerScene, viewerCamera, viewerRenderer, viewerControls, viewerModel;
 let viewerActive = false;
 let viewerAutoRotateOn = true;
 let viewerLoadingEl;
+let viewerOpenTimer = null;
 
 function open3DViewer(id) {
   const cfg = landmark3DMap[id];
@@ -1650,9 +1826,18 @@ function open3DViewer(id) {
   SOUND.bell();
   burstConfetti(120);
 
-  setTimeout(() => {
-    initViewer3D(cfg);
-    viewerLoadingEl.style.opacity = '0';
+  if (viewerOpenTimer) clearTimeout(viewerOpenTimer);
+  viewerOpenTimer = setTimeout(() => {
+    viewerOpenTimer = null;
+    if (document.getElementById('viewer3dModal').classList.contains('hidden')) return;
+    try {
+      initViewer3D(cfg);
+      viewerLoadingEl.style.opacity = '0';
+    } catch (err) {
+      console.error('3D viewer initialization failed:', err);
+      viewerLoadingEl.style.opacity = '0';
+      toast('3D մոդելը չհաջողվեց բեռնել։ Փորձիր կրկին։');
+    }
   }, 350);
 }
 
@@ -1683,8 +1868,9 @@ function initViewer3D(cfg) {
     canvas, antialias: PERF.antialias, powerPreference: 'high-performance'
   });
   viewerRenderer.setSize(w, h);
-  viewerRenderer.setPixelRatio(PERF.pixelRatio);
+  viewerRenderer.setPixelRatio(Math.min(PERF.pixelRatio, 1.5));
   viewerRenderer.shadowMap.enabled = PERF.shadows;
+  viewerRenderer.shadowMap.autoUpdate = PERF.shadows;
   viewerRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
   viewerRenderer.toneMapping = THREE.ACESFilmicToneMapping;
   viewerRenderer.toneMappingExposure = 1.1;
@@ -1730,8 +1916,19 @@ function initViewer3D(cfg) {
   viewerControls.autoRotateSpeed = 0.8;
 
   viewerActive = true;
+  if (viewerResizeHandler) window.removeEventListener('resize', viewerResizeHandler);
+  viewerResizeHandler = () => {
+    if (!viewerRenderer || !viewerCamera || document.getElementById('viewer3dModal').classList.contains('hidden')) return;
+    const w = parent.clientWidth, h = parent.clientHeight;
+    if (!w || !h) return;
+    viewerCamera.aspect = w / h;
+    viewerCamera.updateProjectionMatrix();
+    viewerRenderer.setSize(w, h, false);
+  };
+  window.addEventListener('resize', viewerResizeHandler, { passive:true });
   animateViewer();
 }
+let viewerResizeHandler = null;
 
 function animateViewer() {
   if (!viewerActive || !viewerRenderer) return;
@@ -1741,11 +1938,13 @@ function animateViewer() {
 }
 
 function closeViewer3D() {
+  if (viewerOpenTimer) { clearTimeout(viewerOpenTimer); viewerOpenTimer = null; }
   const modal = document.getElementById('viewer3dModal');
   modal.classList.add('hidden');
   modal.classList.remove('flex');
   document.body.style.overflow = '';
   viewerActive = false;
+  if (viewerResizeHandler) { window.removeEventListener('resize', viewerResizeHandler); viewerResizeHandler = null; }
   if (viewerControls) { viewerControls.dispose(); viewerControls = null; }
   if (viewerRenderer) { viewerRenderer.dispose(); viewerRenderer = null; }
   if (viewerScene) {
@@ -1865,7 +2064,7 @@ function renderLandmarks() {
       <div class="bg-white rounded-3xl overflow-hidden border border-sand-200 shadow-soft">
         <div class="grid lg:grid-cols-2 gap-0">
           <div class="relative h-64 sm:h-80 lg:h-auto lg:min-h-[480px] overflow-hidden bg-skybrand-100">
-            <img id="main-img-${l.id}" src="${l.photos[0].url}" alt="${l.title}" class="w-full h-full object-cover" loading="lazy" onerror="this.src='${createFallbackIllustration(l.title, l.category, l.variant)}'">
+            <img id="main-img-${l.id}" src="${l.photos[0].url}" alt="${l.title}" class="w-full h-full object-cover transition-opacity duration-200" loading="lazy" onerror="this.src='${createFallbackIllustration(l.title, l.category, l.variant)}'">
             <div class="absolute top-4 left-4 flex items-center gap-2">
               <span class="px-3 py-1.5 rounded-full bg-skybrand-600 text-white text-xs font-bold shadow-lg">${l.number}</span>
             </div>
@@ -1881,6 +2080,7 @@ function renderLandmarks() {
               <span>${l.location}</span>
             </div>
             <p class="text-slate-600 text-sm leading-relaxed mb-4">${l.shortDesc}</p>
+            ${l.sources ? `<div class="mt-2 mb-4 rounded-xl bg-skybrand-50 border border-skybrand-100 p-3"><strong class="text-xs text-skybrand-800">Տեղեկատվության աղբյուրներ</strong><div class="mt-2 flex flex-wrap gap-x-3 gap-y-1">${l.sources.map(s=>`<a class="text-xs text-skybrand-700 underline underline-offset-2" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label}</a>`).join('')}</div></div>` : ''}
             <div class="flex flex-wrap gap-1.5 mb-5">
               ${l.highlights.map(h => `<span class="text-[10px] font-semibold px-2 py-1 rounded-full bg-skybrand-50 border border-skybrand-200 text-skybrand-700">${h}</span>`).join('')}
             </div>
@@ -1906,10 +2106,15 @@ function renderLandmarks() {
       const mainImg = document.getElementById('main-img-' + id);
       if (mainImg && lm.photos[idx]) {
         mainImg.style.opacity = '0';
-        setTimeout(() => {
-          mainImg.src = lm.photos[idx].url;
-          mainImg.style.opacity = '1';
-        }, 200);
+        const nextUrl = lm.photos[idx].url;
+        const restore = () => { mainImg.style.opacity = '1'; };
+        mainImg.onload = restore;
+        mainImg.onerror = () => {
+          mainImg.onerror = null;
+          mainImg.src = createFallbackIllustration(lm.title, lm.category, lm.variant);
+          restore();
+        };
+        setTimeout(() => { mainImg.src = nextUrl; }, 160);
       }
       btn.closest('.relative').querySelectorAll('.gallery-thumb').forEach(b => {
         b.classList.toggle('border-skybrand-500', b === btn);
@@ -2025,15 +2230,6 @@ soundToggle.addEventListener('click', () => {
   document.getElementById('soundOffIcon').classList.toggle('hidden', on);
   document.getElementById('soundOnIcon').classList.toggle('hidden', !on);
   toast(on ? '🔊 Ձայնը միացված է' : '🔇 Ձայնը անջատված է');
-});
-
-/* ============================================================
-   CINEMA MODE
-   ============================================================ */
-document.getElementById('cinemaToggle').addEventListener('click', () => {
-  document.body.classList.toggle('cinema-mode');
-  toast(document.body.classList.contains('cinema-mode') ? '🎬 Կինո ռեժիմը միացված է' : '🎬 Սովորական ռեժիմ');
-  SOUND.click();
 });
 
 /* ============================================================
